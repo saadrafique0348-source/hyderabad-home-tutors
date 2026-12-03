@@ -1521,7 +1521,13 @@ function drawMap(){
      sign-in gate hides the home view at first load, and a map created
      at zero size renders grey, unloaded tiles. Creation is retried when
      the home view becomes visible (applyRoute calls drawMap then). */
-  if (!el.clientWidth) return;
+  if (!el.clientWidth || !el.clientHeight){
+    /* Bounded retry: the home view may still be appearing (or data still
+       loading) — try again shortly instead of leaving the map unbuilt. */
+    if ((drawMap._noSize||0) < 6){ drawMap._noSize=(drawMap._noSize||0)+1; setTimeout(drawMap, 500); }
+    return;
+  }
+  drawMap._noSize = 0;
   if (!mapObj){
     /* Wider default view of Hyderabad so no pin starts life at the edge. */
     mapObj = L.map("map").setView([25.39, 68.37], 10);
@@ -1529,6 +1535,15 @@ function drawMap(){
     if (!mapObj._hhtResizeWired){
       mapObj._hhtResizeWired = true;
       window.addEventListener("resize", function(){ if (mapObj) mapObj.invalidateSize(); });
+    }
+    /* Re-validate the map whenever it scrolls into view: if the page
+       layout shifted after load (tutor cards, images, fonts), the tiles
+       can otherwise stay grey until the user zooms or searches. */
+    if (!mapObj._hhtVisibleWired && "IntersectionObserver" in window){
+      mapObj._hhtVisibleWired = true;
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(en){ if (en.isIntersecting && mapObj) mapObj.invalidateSize(); });
+      }, { threshold: 0.05 }).observe(el);
     }
   }
   mapMarkers.forEach(function(m){ mapObj.removeLayer(m); }); mapMarkers=[];
@@ -1585,6 +1600,8 @@ function drawMap(){
   framePins();
   setTimeout(framePins, 250);
   setTimeout(framePins, 700);
+  setTimeout(framePins, 1500);
+  setTimeout(framePins, 3000);
 }
 
 /* ================= Reviews ================= */
