@@ -692,6 +692,17 @@
 .req{color:var(--danger);font-weight:700}
 .opt{color:#6b7280;font-weight:500;font-size:.82em}
 </style>
+<!-- Sentry error tracking (free student plan, project hyderabad-home-tutors): reports site errors to the owner's Sentry dashboard. -->
+<script src="https://browser.sentry-cdn.com/8.43.0/bundle.min.js" crossorigin="anonymous"></script>
+<script>
+  try {
+    Sentry.init({
+      dsn: "https://3b2c0388be515b5e5e808306fba09aa0@o4512539508604928.ingest.us.sentry.io/4512539585544192",
+      environment: "production",
+      tracesSampleRate: 0.1
+    });
+  } catch (e) {}
+</script>
 </head>
 <body>
 
